@@ -59,6 +59,7 @@ RUN apt-get update \
     && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends ca-certificates git git-lfs python3 \
     && git lfs install --system \
+    && apt-get purge -y --allow-remove-essential login passwd \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=build /opt/venv /opt/venv
