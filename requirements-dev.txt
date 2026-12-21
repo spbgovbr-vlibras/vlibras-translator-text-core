@@ -1,2 +1,4 @@
 flake8==5.0.4
 pre-commit==2.20.0
+virtualenv>=21.14.10
+filelock>=4.3.0; python_version >= "3.11"

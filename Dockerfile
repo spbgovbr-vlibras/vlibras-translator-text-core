@@ -1,8 +1,8 @@
 FROM public.ecr.aws/docker/library/ubuntu:24.04 AS build
 
-ARG vlibras_translator_version=1.3.3
+ARG vlibras_translator_version=1.3.4rc1
 ARG vlibras_refiner_version=0.2.3b2
-ARG torch_version=2.8.0
+ARG torch_version=2.10.0
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -31,7 +31,7 @@ RUN pip install --upgrade "setuptools>=69" wheel \
     && pip install \
         "joblib==1.2.0" \
         "langdetect==1.0.9" \
-        "nltk==3.9.4" \
+        "nltk==3.10.4" \
         "numpy==1.26.0" \
         "rich==13.5.2" \
         "spacy==3.7.5" \
@@ -59,6 +59,7 @@ RUN apt-get update \
     && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends ca-certificates git git-lfs python3 \
     && git lfs install --system \
+    && apt-get purge -y --allow-remove-essential login passwd \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=build /opt/venv /opt/venv
