@@ -59,12 +59,20 @@ RUN apt-get update \
     && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends ca-certificates git git-lfs python3 \
     && git lfs install --system \
+    && groupadd --system --gid 10001 vlibras \
+    && useradd --system --uid 10001 --gid vlibras --create-home --home-dir /home/vlibras --shell /usr/sbin/nologin vlibras \
     && apt-get purge -y --allow-remove-essential login passwd \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=build /opt/venv /opt/venv
 COPY --from=build /usr/local/share/nltk_data /usr/local/share/nltk_data
 COPY ./src /dist/
+
+# vlibras-translator clones the model into its own package directory and may
+# remove and re-clone it at runtime (v*-LATEST tag), so the app user must own it.
+RUN chown -R vlibras:vlibras "$(python3 -c 'import importlib.util; print(importlib.util.find_spec("vlibras_translator").submodule_search_locations[0])')"
+
+USER vlibras
 
 RUN vlibras-translator -n "Essa tradução irá forçar o download de arquivos externos adicionais." || true
 
