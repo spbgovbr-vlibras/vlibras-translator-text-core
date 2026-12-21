@@ -123,8 +123,18 @@ tradcore:
     successThreshold: 1
 
   podAnnotations: {}
-  podSecurityContext: {}
-  securityContext: {}
+  podSecurityContext:
+    # Permite ao nginx (não-root) escutar na porta 80 mesmo com allowPrivilegeEscalation=false,
+    # que impede o uso da capability de arquivo (setcap) aplicada no Dockerfile.
+    sysctls:
+      - name: net.ipv4.ip_unprivileged_port_start
+        value: "0"
+  securityContext:
+    runAsNonRoot: true
+    # Usuário precisa bater com VOLUMES e DOCKERFILE USER
+    runAsUser: 10001
+    runAsGroup: 10001
+    allowPrivilegeEscalation: false
   resources:
     requests:
       cpu: "1"
